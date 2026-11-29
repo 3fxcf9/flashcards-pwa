@@ -14,18 +14,18 @@ class FSRSValidationError extends FSRSError {
 }
 
 var State = /* @__PURE__ */ ((State2) => {
-  State2[State2["New"] = 0] = "New";
-  State2[State2["Learning"] = 1] = "Learning";
-  State2[State2["Review"] = 2] = "Review";
-  State2[State2["Relearning"] = 3] = "Relearning";
+  State2[(State2["New"] = 0)] = "New";
+  State2[(State2["Learning"] = 1)] = "Learning";
+  State2[(State2["Review"] = 2)] = "Review";
+  State2[(State2["Relearning"] = 3)] = "Relearning";
   return State2;
 })(State || {});
 var Rating = /* @__PURE__ */ ((Rating2) => {
-  Rating2[Rating2["Manual"] = 0] = "Manual";
-  Rating2[Rating2["Again"] = 1] = "Again";
-  Rating2[Rating2["Hard"] = 2] = "Hard";
-  Rating2[Rating2["Good"] = 3] = "Good";
-  Rating2[Rating2["Easy"] = 4] = "Easy";
+  Rating2[(Rating2["Manual"] = 0)] = "Manual";
+  Rating2[(Rating2["Again"] = 1)] = "Again";
+  Rating2[(Rating2["Hard"] = 2)] = "Hard";
+  Rating2[(Rating2["Good"] = 3)] = "Good";
+  Rating2[(Rating2["Easy"] = 4)] = "Easy";
   return Rating2;
 })(Rating || {});
 
@@ -35,7 +35,9 @@ class TypeConvert {
       ...card,
       state: TypeConvert.state(card.state),
       due: TypeConvert.time(card.due),
-      last_review: card.last_review ? TypeConvert.time(card.last_review) : void 0
+      last_review: card.last_review
+        ? TypeConvert.time(card.last_review)
+        : void 0,
     };
   }
   static rating(value) {
@@ -71,7 +73,11 @@ class TypeConvert {
       return value;
     }
     const date = new Date(value);
-    if (typeof value === "object" && value !== null && !Number.isNaN(Date.parse(value) || +date)) {
+    if (
+      typeof value === "object" &&
+      value !== null &&
+      !Number.isNaN(Date.parse(value) || +date)
+    ) {
       return date;
     } else if (typeof value === "string") {
       const timestamp = Date.parse(value);
@@ -91,37 +97,40 @@ class TypeConvert {
       due: TypeConvert.time(log.due),
       rating: TypeConvert.rating(log.rating),
       state: TypeConvert.state(log.state),
-      review: TypeConvert.time(log.review)
+      review: TypeConvert.time(log.review),
     };
   }
 }
 
 /* istanbul ignore next -- @preserve */
-Date.prototype.scheduler = function(t, isDay) {
+Date.prototype.scheduler = function (t, isDay) {
   return date_scheduler(this, t, isDay);
 };
 /* istanbul ignore next -- @preserve */
-Date.prototype.diff = function(pre, unit) {
+Date.prototype.diff = function (pre, unit) {
   return date_diff(this, pre, unit);
 };
 /* istanbul ignore next -- @preserve */
-Date.prototype.format = function() {
+Date.prototype.format = function () {
   return formatDate(this);
 };
 /* istanbul ignore next -- @preserve */
-Date.prototype.dueFormat = function(last_review, unit, timeUnit) {
+Date.prototype.dueFormat = function (last_review, unit, timeUnit) {
   return show_diff_message(this, last_review, unit, timeUnit);
 };
 function date_scheduler(now, t, isDay) {
   return new Date(
-    isDay ? TypeConvert.time(now).getTime() + t * 24 * 60 * 60 * 1e3 : TypeConvert.time(now).getTime() + t * 60 * 1e3
+    isDay
+      ? TypeConvert.time(now).getTime() + t * 24 * 60 * 60 * 1e3
+      : TypeConvert.time(now).getTime() + t * 60 * 1e3,
   );
 }
 function date_diff(now, pre, unit) {
   if (!now || !pre) {
     throw new FSRSValidationError("Invalid date");
   }
-  const diff = TypeConvert.time(now).getTime() - TypeConvert.time(pre).getTime();
+  const diff =
+    TypeConvert.time(now).getTime() - TypeConvert.time(pre).getTime();
   let r = 0;
   switch (unit) {
     case "days":
@@ -142,7 +151,7 @@ function formatDate(dateInput) {
   const minutes = date.getMinutes();
   const seconds = date.getSeconds();
   return `${year}-${padZero(month)}-${padZero(day)} ${padZero(hours)}:${padZero(
-    minutes
+    minutes,
   )}:${padZero(seconds)}`;
 }
 function padZero(num) {
@@ -184,29 +193,30 @@ const Grades = Object.freeze([
   Rating.Again,
   Rating.Hard,
   Rating.Good,
-  Rating.Easy
+  Rating.Easy,
 ]);
 const FUZZ_RANGES = [
   {
     start: 2.5,
     end: 7,
-    factor: 0.15
+    factor: 0.15,
   },
   {
     start: 7,
     end: 20,
-    factor: 0.1
+    factor: 0.1,
   },
   {
     start: 20,
     end: Infinity,
-    factor: 0.05
-  }
+    factor: 0.05,
+  },
 ];
 function get_fuzz_range(interval, elapsed_days, maximum_interval) {
   let delta = 1;
   for (const range of FUZZ_RANGES) {
-    delta += range.factor * Math.max(Math.min(interval, range.end) - range.start, 0);
+    delta +=
+      range.factor * Math.max(Math.min(interval, range.end) - range.start, 0);
   }
   interval = Math.min(interval, maximum_interval);
   let min_ivl = Math.max(2, Math.round(interval - delta));
@@ -228,15 +238,15 @@ function dateDiffInDays(last, cur) {
   const utc1 = Date.UTC(
     last.getUTCFullYear(),
     last.getUTCMonth(),
-    last.getUTCDate()
+    last.getUTCDate(),
   );
   const utc2 = Date.UTC(
     cur.getUTCFullYear(),
     cur.getUTCMonth(),
-    cur.getUTCDate()
+    cur.getUTCDate(),
   );
   return Math.floor(
-    (utc2 - utc1) / 864e5
+    (utc2 - utc1) / 864e5,
     /** 1000 * 60 * 60 * 24*/
   );
 }
@@ -256,12 +266,15 @@ const ConvertStepUnitToMinutes = (step) => {
       return value * 1440;
     default:
       throw new FSRSValidationError(
-        `Invalid step unit: ${step}, expected m/h/d`
+        `Invalid step unit: ${step}, expected m/h/d`,
       );
   }
 };
 const BasicLearningStepsStrategy = (params, state, cur_step) => {
-  const learning_steps = state === State.Relearning || state === State.Review ? params.relearning_steps : params.learning_steps;
+  const learning_steps =
+    state === State.Relearning || state === State.Review
+      ? params.relearning_steps
+      : params.learning_steps;
   const steps_length = learning_steps.length;
   if (steps_length === 0 || cur_step >= steps_length) return {};
   const firstStep = learning_steps[0];
@@ -289,17 +302,17 @@ const BasicLearningStepsStrategy = (params, state, cur_step) => {
   if (state === State.Review) {
     result[Rating.Again] = {
       scheduled_minutes: toMinutes(step_info),
-      next_step: 0
+      next_step: 0,
     };
     return result;
   } else {
     result[Rating.Again] = {
       scheduled_minutes: getAgainInterval(),
-      next_step: 0
+      next_step: 0,
     };
     result[Rating.Hard] = {
       scheduled_minutes: getHardInterval(),
-      next_step: cur_step
+      next_step: cur_step,
     };
     const next_info = getStepInfo(cur_step + 1);
     if (next_info) {
@@ -307,7 +320,7 @@ const BasicLearningStepsStrategy = (params, state, cur_step) => {
       if (nextMin) {
         result[Rating.Good] = {
           scheduled_minutes: Math.round(nextMin),
-          next_step: cur_step + 1
+          next_step: cur_step + 1,
         };
       }
     }
@@ -322,7 +335,7 @@ function DefaultInitSeedStrategy() {
   return `${time}_${reps}_${mul}`;
 }
 function GenSeedStrategyWithCardId(card_id_field) {
-  return function() {
+  return function () {
     const card_id = Reflect.get(this.current, card_id_field) ?? 0;
     const reps = this.current.reps;
     return String(card_id + reps || 0);
@@ -383,7 +396,7 @@ class AbstractScheduler {
       [Rating.Hard]: this.review(Rating.Hard),
       [Rating.Good]: this.review(Rating.Good),
       [Rating.Easy]: this.review(Rating.Easy),
-      [Symbol.iterator]: this.previewIterator.bind(this)
+      [Symbol.iterator]: this.previewIterator.bind(this),
     };
   }
   *previewIterator() {
@@ -421,7 +434,7 @@ class AbstractScheduler {
       last_elapsed_days: elapsed_days,
       scheduled_days: this.current.scheduled_days,
       learning_steps: this.current.learning_steps,
-      review: this.review_time
+      review: this.review_time,
     };
   }
 }
@@ -464,7 +477,7 @@ class Alea {
       c: this.c,
       s0: this.s0,
       s1: this.s1,
-      s2: this.s2
+      s2: this.s2,
     };
   }
 }
@@ -488,8 +501,8 @@ function Mash() {
 function alea(seed) {
   const xg = new Alea(seed);
   const prng = () => xg.next();
-  prng.int32 = () => xg.next() * 4294967296 | 0;
-  prng.double = () => prng() + (prng() * 2097152 | 0) * 11102230246251565e-32;
+  prng.int32 = () => (xg.next() * 4294967296) | 0;
+  prng.double = () => prng() + ((prng() * 2097152) | 0) * 11102230246251565e-32;
   prng.state = () => xg.state;
   prng.importState = (state) => {
     xg.state = state;
@@ -498,19 +511,14 @@ function alea(seed) {
   return prng;
 }
 
-const version="5.4.2";
+const version = "5.4.2";
 
 const default_request_retention = 0.9;
 const default_maximum_interval = 36500;
 const default_enable_fuzz = false;
 const default_enable_short_term = true;
-const default_learning_steps = Object.freeze([
-  "1m",
-  "10m"
-]);
-const default_relearning_steps = Object.freeze([
-  "10m"
-]);
+const default_learning_steps = Object.freeze(["1m", "10m"]);
+const default_relearning_steps = Object.freeze(["10m"]);
 const FSRSVersion = `v${version} using FSRS-6.0`;
 const S_MIN = 1e-3;
 const S_MAX = 36500;
@@ -538,10 +546,13 @@ const default_w = Object.freeze([
   0.5425,
   0.0912,
   0.0658,
-  FSRS6_DEFAULT_DECAY
+  FSRS6_DEFAULT_DECAY,
 ]);
 const W17_W18_Ceiling = 2;
-const CLAMP_PARAMETERS = (w17_w18_ceiling, enable_short_term = default_enable_short_term) => [
+const CLAMP_PARAMETERS = (
+  w17_w18_ceiling,
+  enable_short_term = default_enable_short_term,
+) => [
   [S_MIN, INIT_S_MAX],
   [S_MIN, INIT_S_MAX],
   [S_MIN, INIT_S_MAX],
@@ -561,49 +572,56 @@ const CLAMP_PARAMETERS = (w17_w18_ceiling, enable_short_term = default_enable_sh
   [1, 6],
   [0, w17_w18_ceiling],
   [0, w17_w18_ceiling],
-  [
-    enable_short_term ? 0.01 : 0,
-    0.8
-  ],
-  [0.1, 0.8]
+  [enable_short_term ? 0.01 : 0, 0.8],
+  [0.1, 0.8],
 ];
 
-const clipParameters = (parameters, numRelearningSteps, enableShortTerm = default_enable_short_term) => {
+const clipParameters = (
+  parameters,
+  numRelearningSteps,
+  enableShortTerm = default_enable_short_term,
+) => {
   const clip = CLAMP_PARAMETERS(W17_W18_Ceiling, enableShortTerm).slice(
     0,
-    parameters.length
+    parameters.length,
   );
   if (Math.max(0, numRelearningSteps) > 1) {
     const w11 = clamp(parameters[11] || 0, clip[11][0], clip[11][1]);
     const w13 = clamp(parameters[13] || 0, clip[13][0], clip[13][1]);
     const w14 = clamp(parameters[14] || 0, clip[14][0], clip[14][1]);
-    const value = -(Math.log(w11) + Math.log(Math.pow(2, w13) - 1) + w14 * 0.3) / numRelearningSteps;
+    const value =
+      -(Math.log(w11) + Math.log(Math.pow(2, w13) - 1) + w14 * 0.3) /
+      numRelearningSteps;
     const w17_w18_ceiling = clamp(
       roundTo(Math.sqrt(Math.max(value, 0)), 8),
       0.01,
-      W17_W18_Ceiling
+      W17_W18_Ceiling,
     );
     if (clip[17]) clip[17] = [clip[17][0], w17_w18_ceiling];
     if (clip[18]) clip[18] = [clip[18][0], w17_w18_ceiling];
   }
-  return clip.map(
-    ([min, max], index) => clamp(parameters[index] || 0, min, max)
+  return clip.map(([min, max], index) =>
+    clamp(parameters[index] || 0, min, max),
   );
 };
 const checkParameters = (parameters) => {
   const invalid = parameters.find((param) => !Number.isFinite(param));
   if (invalid !== void 0) {
     throw new FSRSValidationError(
-      `Non-finite or NaN value in parameters ${parameters}`
+      `Non-finite or NaN value in parameters ${parameters}`,
     );
   } else if (![17, 19, 21].includes(parameters.length)) {
     throw new FSRSValidationError(
-      `Invalid parameter length: ${parameters.length}. Must be 17, 19 or 21 for FSRSv4, 5 and 6 respectively.`
+      `Invalid parameter length: ${parameters.length}. Must be 17, 19 or 21 for FSRSv4, 5 and 6 respectively.`,
     );
   }
   return parameters;
 };
-const migrateParameters = (parameters, numRelearningSteps = 0, enableShortTerm = default_enable_short_term) => {
+const migrateParameters = (
+  parameters,
+  numRelearningSteps = 0,
+  enableShortTerm = default_enable_short_term,
+) => {
   if (parameters === void 0) {
     return [...default_w];
   }
@@ -612,20 +630,20 @@ const migrateParameters = (parameters, numRelearningSteps = 0, enableShortTerm =
       return clipParameters(
         Array.from(parameters),
         numRelearningSteps,
-        enableShortTerm
+        enableShortTerm,
       );
     case 19:
       console.debug("[FSRS-6]auto fill w from 19 to 21 length");
       return clipParameters(
         Array.from(parameters),
         numRelearningSteps,
-        enableShortTerm
+        enableShortTerm,
       ).concat([0, FSRS5_DEFAULT_DECAY]);
     case 17: {
       const w = clipParameters(
         Array.from(parameters),
         numRelearningSteps,
-        enableShortTerm
+        enableShortTerm,
       );
       w[4] = +(w[5] * 2 + w[4]).toFixed(8);
       w[5] = +(Math.log(w[5] * 3 + 1) / 3).toFixed(8);
@@ -639,13 +657,18 @@ const migrateParameters = (parameters, numRelearningSteps = 0, enableShortTerm =
   }
 };
 const generatorParameters = (props) => {
-  const learning_steps = Array.isArray(props?.learning_steps) ? props.learning_steps : default_learning_steps;
-  const relearning_steps = Array.isArray(props?.relearning_steps) ? props.relearning_steps : default_relearning_steps;
-  const enable_short_term = props?.enable_short_term ?? default_enable_short_term;
+  const learning_steps = Array.isArray(props?.learning_steps)
+    ? props.learning_steps
+    : default_learning_steps;
+  const relearning_steps = Array.isArray(props?.relearning_steps)
+    ? props.relearning_steps
+    : default_relearning_steps;
+  const enable_short_term =
+    props?.enable_short_term ?? default_enable_short_term;
   const w = migrateParameters(
     props?.w,
     relearning_steps.length,
-    enable_short_term
+    enable_short_term,
   );
   return {
     request_retention: props?.request_retention || default_request_retention,
@@ -654,7 +677,7 @@ const generatorParameters = (props) => {
     enable_fuzz: props?.enable_fuzz ?? default_enable_fuzz,
     enable_short_term,
     learning_steps,
-    relearning_steps
+    relearning_steps,
   };
 };
 function createEmptyCard(now, afterHandler) {
@@ -668,7 +691,7 @@ function createEmptyCard(now, afterHandler) {
     lapses: 0,
     learning_steps: 0,
     state: State.New,
-    last_review: void 0
+    last_review: void 0,
   };
   if (afterHandler && typeof afterHandler === "function") {
     return afterHandler(emptyCard);
@@ -678,13 +701,14 @@ function createEmptyCard(now, afterHandler) {
 }
 
 const computeDecayFactor = (decayOrParams) => {
-  const decay = typeof decayOrParams === "number" ? -decayOrParams : -decayOrParams[20];
+  const decay =
+    typeof decayOrParams === "number" ? -decayOrParams : -decayOrParams[20];
   const factor = Math.exp(Math.pow(decay, -1) * Math.log(0.9)) - 1;
   return { decay, factor: roundTo(factor, 8) };
 };
 function forgetting_curve(decayOrParams, elapsed_days, stability) {
   const { decay, factor } = computeDecayFactor(decayOrParams);
-  return roundTo(Math.pow(1 + factor * elapsed_days / stability, decay), 8);
+  return roundTo(Math.pow(1 + (factor * elapsed_days) / stability, decay), 8);
 }
 class FSRSAlgorithm {
   param;
@@ -693,10 +717,10 @@ class FSRSAlgorithm {
   constructor(params) {
     this.param = new Proxy(
       this.prepare_parameters(params),
-      this.params_handler_proxy()
+      this.params_handler_proxy(),
     );
     this.intervalModifier = this.calculate_interval_modifier(
-      this.param.request_retention
+      this.param.request_retention,
     );
     this.forgetting_curve = forgetting_curve.bind(this, this.param.w);
   }
@@ -716,7 +740,7 @@ class FSRSAlgorithm {
   calculate_interval_modifier(request_retention) {
     if (request_retention <= 0 || request_retention > 1) {
       throw new FSRSValidationError(
-        "Requested retention rate should be in the range (0,1]"
+        "Requested retention rate should be in the range (0,1]",
       );
     }
     const { decay, factor } = computeDecayFactor(this.param.w);
@@ -738,30 +762,30 @@ class FSRSAlgorithm {
   params_handler_proxy() {
     const _this = this;
     return {
-      set: function(target, prop, value) {
+      set: function (target, prop, value) {
         if (prop === "request_retention" && Number.isFinite(value)) {
           _this.intervalModifier = _this.calculate_interval_modifier(
-            Number(value)
+            Number(value),
           );
         } else if (prop === "w") {
           value = migrateParameters(
             value,
             target.relearning_steps.length,
-            target.enable_short_term
+            target.enable_short_term,
           );
           value = clipParameters(
             Array.from(value),
             target.relearning_steps.length,
-            target.enable_short_term
+            target.enable_short_term,
           );
           _this.forgetting_curve = forgetting_curve.bind(this, value);
           _this.intervalModifier = _this.calculate_interval_modifier(
-            Number(target.request_retention)
+            Number(target.request_retention),
           );
         }
         Reflect.set(target, prop, value);
         return true;
-      }
+      },
     };
   }
   update_parameters(params) {
@@ -776,7 +800,7 @@ class FSRSAlgorithm {
     generated.w = clipParameters(
       Array.from(generated.w),
       generated.relearning_steps.length,
-      generated.enable_short_term
+      generated.enable_short_term,
     );
     return generated;
   };
@@ -818,7 +842,7 @@ class FSRSAlgorithm {
     const { min_ivl, max_ivl } = get_fuzz_range(
       ivl,
       elapsed_days,
-      this.param.maximum_interval
+      this.param.maximum_interval,
     );
     return Math.floor(fuzz_factor * (max_ivl - min_ivl + 1) + min_ivl);
   }
@@ -830,7 +854,7 @@ class FSRSAlgorithm {
   next_interval(s, elapsed_days) {
     const newInterval = Math.min(
       Math.max(1, Math.round(s * this.intervalModifier)),
-      this.param.maximum_interval
+      this.param.maximum_interval,
     );
     return this.apply_fuzz(newInterval, elapsed_days);
   }
@@ -838,7 +862,7 @@ class FSRSAlgorithm {
    * @see https://github.com/open-spaced-repetition/fsrs4anki/issues/697
    */
   linear_damping(delta_d, old_d) {
-    return roundTo(delta_d * (10 - old_d) / 9, 8);
+    return roundTo((delta_d * (10 - old_d)) / 9, 8);
   }
   /**
    * The formula used is :
@@ -855,7 +879,7 @@ class FSRSAlgorithm {
     return clamp(
       this.mean_reversion(this.init_difficulty(Rating.Easy), next_d),
       1,
-      10
+      10,
     );
   }
   /**
@@ -884,11 +908,18 @@ class FSRSAlgorithm {
     const easy_bound = Rating.Easy === g ? w[16] : 1;
     return roundTo(
       clamp(
-        s * (1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp((1 - r) * w[10]) - 1) * hard_penalty * easy_bound),
+        s *
+          (1 +
+            Math.exp(w[8]) *
+              (11 - d) *
+              Math.pow(s, -w[9]) *
+              (Math.exp((1 - r) * w[10]) - 1) *
+              hard_penalty *
+              easy_bound),
         S_MIN,
-        36500
+        36500,
       ),
-      8
+      8,
     );
   }
   /**
@@ -905,11 +936,14 @@ class FSRSAlgorithm {
     const w = this.param.w;
     return roundTo(
       clamp(
-        w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp((1 - r) * w[14]),
+        w[11] *
+          Math.pow(d, -w[12]) *
+          (Math.pow(s + 1, w[13]) - 1) *
+          Math.exp((1 - r) * w[14]),
         S_MIN,
-        36500
+        36500,
       ),
-      8
+      8,
     );
   }
   /**
@@ -944,7 +978,7 @@ class FSRSAlgorithm {
   next_state(memory_state, t, g, r) {
     const { difficulty: d, stability: s } = memory_state ?? {
       difficulty: 0,
-      stability: 0
+      stability: 0,
     };
     if (t < 0) {
       throw new FSRSValidationError(`Invalid delta_t "${t}"`);
@@ -955,18 +989,18 @@ class FSRSAlgorithm {
     if (d === 0 && s === 0) {
       return {
         difficulty: clamp(this.init_difficulty(g), 1, 10),
-        stability: this.init_stability(g)
+        stability: this.init_stability(g),
       };
     }
     if (g === 0) {
       return {
         difficulty: d,
-        stability: s
+        stability: s,
       };
     }
     if (d < 1 || s < S_MIN) {
       throw new FSRSValidationError(
-        `Invalid memory state { difficulty: ${d}, stability: ${s} }`
+        `Invalid memory state { difficulty: ${d}, stability: ${s} }`,
       );
     }
     const w = this.param.w;
@@ -1010,16 +1044,16 @@ class BasicScheduler extends AbstractScheduler {
     const steps_strategy = this.learningStepsStrategy(
       parameters,
       card.state,
-      card.learning_steps
+      card.learning_steps,
     );
     const scheduled_minutes = Math.max(
       0,
-      steps_strategy[grade]?.scheduled_minutes ?? 0
+      steps_strategy[grade]?.scheduled_minutes ?? 0,
     );
     const next_steps = Math.max(0, steps_strategy[grade]?.next_step ?? 0);
     return {
       scheduled_minutes,
-      next_steps
+      next_steps,
     };
   }
   /**
@@ -1028,7 +1062,7 @@ class BasicScheduler extends AbstractScheduler {
   applyLearningSteps(nextCard, grade, to_state) {
     const { scheduled_minutes, next_steps } = this.getLearningInfo(
       this.current,
-      grade
+      grade,
     );
     if (scheduled_minutes > 0 && scheduled_minutes < 1440) {
       nextCard.learning_steps = next_steps;
@@ -1037,7 +1071,7 @@ class BasicScheduler extends AbstractScheduler {
       nextCard.due = date_scheduler(
         this.review_time,
         Math.round(scheduled_minutes),
-        false
+        false,
         /** true:days false: minute */
       );
     } else {
@@ -1047,7 +1081,7 @@ class BasicScheduler extends AbstractScheduler {
         nextCard.due = date_scheduler(
           this.review_time,
           Math.round(scheduled_minutes),
-          false
+          false,
           /** true:days false: minute */
         );
         nextCard.scheduled_days = Math.floor(scheduled_minutes / 1440);
@@ -1055,7 +1089,7 @@ class BasicScheduler extends AbstractScheduler {
         nextCard.learning_steps = 0;
         const interval = this.algorithm.next_interval(
           nextCard.stability,
-          this.elapsed_days
+          this.elapsed_days,
         );
         nextCard.scheduled_days = interval;
         nextCard.due = date_scheduler(this.review_time, interval, true);
@@ -1071,7 +1105,7 @@ class BasicScheduler extends AbstractScheduler {
     this.applyLearningSteps(next, grade, State.Learning);
     const item = {
       card: next,
-      log: this.buildLog(grade)
+      log: this.buildLog(grade),
     };
     this.next.set(grade, item);
     return item;
@@ -1085,12 +1119,12 @@ class BasicScheduler extends AbstractScheduler {
     this.applyLearningSteps(
       next,
       grade,
-      this.last.state
+      this.last.state,
       /** Learning or Relearning */
     );
     const item = {
       card: next,
-      log: this.buildLog(grade)
+      log: this.buildLog(grade),
     };
     this.next.set(grade, item);
     return item;
@@ -1103,7 +1137,7 @@ class BasicScheduler extends AbstractScheduler {
     const interval = this.elapsed_days;
     const retrievability = this.algorithm.forgetting_curve(
       interval,
-      this.current.stability
+      this.current.stability,
     );
     const next_again = this.next_ds(interval, Rating.Again, retrievability);
     const next_hard = this.next_ds(interval, Rating.Hard, retrievability);
@@ -1115,19 +1149,19 @@ class BasicScheduler extends AbstractScheduler {
     next_again.lapses += 1;
     const item_again = {
       card: next_again,
-      log: this.buildLog(Rating.Again)
+      log: this.buildLog(Rating.Again),
     };
     const item_hard = {
       card: next_hard,
-      log: super.buildLog(Rating.Hard)
+      log: super.buildLog(Rating.Hard),
     };
     const item_good = {
       card: next_good,
-      log: super.buildLog(Rating.Good)
+      log: super.buildLog(Rating.Good),
     };
     const item_easy = {
       card: next_easy,
-      log: super.buildLog(Rating.Easy)
+      log: super.buildLog(Rating.Easy),
     };
     this.next.set(Rating.Again, item_again);
     this.next.set(Rating.Hard, item_hard);
@@ -1142,11 +1176,11 @@ class BasicScheduler extends AbstractScheduler {
     const next_state = this.algorithm.next_state(
       {
         difficulty: this.current.difficulty,
-        stability: this.current.stability
+        stability: this.current.stability,
       },
       t,
       g,
-      r
+      r,
     );
     const card = TypeConvert.card(this.current);
     card.difficulty = next_state.difficulty;
@@ -1164,7 +1198,7 @@ class BasicScheduler extends AbstractScheduler {
     good_interval = Math.max(good_interval, hard_interval + 1);
     const easy_interval = Math.max(
       this.algorithm.next_interval(next_easy.stability, interval),
-      good_interval + 1
+      good_interval + 1,
     );
     next_hard.scheduled_days = hard_interval;
     next_hard.due = date_scheduler(this.review_time, hard_interval, true);
@@ -1204,7 +1238,7 @@ class LongTermScheduler extends AbstractScheduler {
       next_hard,
       next_good,
       next_easy,
-      first_interval
+      first_interval,
     );
     this.next_state(next_again, next_hard, next_good, next_easy);
     this.update_next(next_again, next_hard, next_good, next_easy);
@@ -1214,11 +1248,11 @@ class LongTermScheduler extends AbstractScheduler {
     const next_state = this.algorithm.next_state(
       {
         difficulty: this.current.difficulty,
-        stability: this.current.stability
+        stability: this.current.stability,
       },
       t,
       g,
-      r
+      r,
     );
     const card = TypeConvert.card(this.current);
     card.difficulty = next_state.difficulty;
@@ -1239,7 +1273,7 @@ class LongTermScheduler extends AbstractScheduler {
     const interval = this.elapsed_days;
     const retrievability = this.algorithm.forgetting_curve(
       interval,
-      this.current.stability
+      this.current.stability,
     );
     const next_again = this.next_ds(interval, Rating.Again, retrievability);
     const next_hard = this.next_ds(interval, Rating.Hard, retrievability);
@@ -1258,7 +1292,7 @@ class LongTermScheduler extends AbstractScheduler {
     let again_interval, hard_interval, good_interval, easy_interval;
     again_interval = this.algorithm.next_interval(
       next_again.stability,
-      interval
+      interval,
     );
     hard_interval = this.algorithm.next_interval(next_hard.stability, interval);
     good_interval = this.algorithm.next_interval(next_good.stability, interval);
@@ -1292,19 +1326,19 @@ class LongTermScheduler extends AbstractScheduler {
   update_next(next_again, next_hard, next_good, next_easy) {
     const item_again = {
       card: next_again,
-      log: this.buildLog(Rating.Again)
+      log: this.buildLog(Rating.Again),
     };
     const item_hard = {
       card: next_hard,
-      log: super.buildLog(Rating.Hard)
+      log: super.buildLog(Rating.Hard),
     };
     const item_good = {
       card: next_good,
-      log: super.buildLog(Rating.Good)
+      log: super.buildLog(Rating.Good),
     };
     const item_easy = {
       card: next_easy,
-      log: super.buildLog(Rating.Easy)
+      log: super.buildLog(Rating.Easy),
     };
     this.next.set(Rating.Again, item_again);
     this.next.set(Rating.Hard, item_hard);
@@ -1344,10 +1378,18 @@ class Reschedule {
    * @returns A `RecordLogItem` containing the updated card and review log.
    * @throws Will throw an error if the state or due date is not provided when required.
    */
-  handleManualRating(card, state, reviewed, elapsed_days, stability, difficulty, due) {
+  handleManualRating(
+    card,
+    state,
+    reviewed,
+    elapsed_days,
+    stability,
+    difficulty,
+    due,
+  ) {
     if (typeof state === "undefined") {
       throw new FSRSValidationError(
-        "reschedule: state is required for manual rating"
+        "reschedule: state is required for manual rating",
       );
     }
     let log;
@@ -1363,14 +1405,14 @@ class Reschedule {
         last_elapsed_days: card.elapsed_days,
         scheduled_days: card.scheduled_days,
         learning_steps: card.learning_steps,
-        review: reviewed
+        review: reviewed,
       };
       next_card = createEmptyCard(reviewed);
       next_card.last_review = reviewed;
     } else {
       if (typeof due === "undefined") {
         throw new FSRSValidationError(
-          "reschedule: due is required for manual rating"
+          "reschedule: due is required for manual rating",
         );
       }
       const scheduled_days = date_diff(due, reviewed, "days");
@@ -1384,7 +1426,7 @@ class Reschedule {
         last_elapsed_days: card.elapsed_days,
         scheduled_days: card.scheduled_days,
         learning_steps: card.learning_steps,
-        review: reviewed
+        review: reviewed,
       };
       next_card = {
         ...card,
@@ -1395,7 +1437,7 @@ class Reschedule {
         difficulty: difficulty || card.difficulty,
         elapsed_days,
         scheduled_days,
-        reps: card.reps + 1
+        reps: card.reps + 1,
       };
     }
     return { card: next_card, log };
@@ -1425,7 +1467,7 @@ class Reschedule {
           interval,
           review.stability,
           review.difficulty,
-          review.due ? TypeConvert.time(review.due) : void 0
+          review.due ? TypeConvert.time(review.due) : void 0,
         );
       } else {
         item = this.replay(cur_card, review.review, review.rating);
@@ -1447,7 +1489,7 @@ class Reschedule {
     cur_card.scheduled_days = date_diff(
       reschedule_card.due,
       cur_card.due,
-      "days"
+      "days",
     );
     return this.handleManualRating(
       cur_card,
@@ -1456,7 +1498,7 @@ class Reschedule {
       log.elapsed_days,
       update_memory ? reschedule_card.stability : void 0,
       update_memory ? reschedule_card.difficulty : void 0,
-      reschedule_card.due
+      reschedule_card.due,
     );
   }
 }
@@ -1475,10 +1517,10 @@ class FSRS extends FSRSAlgorithm {
   params_handler_proxy() {
     const _this = this;
     return {
-      set: function(target, prop, value) {
+      set: function (target, prop, value) {
         if (prop === "request_retention" && Number.isFinite(value)) {
           _this.intervalModifier = _this.calculate_interval_modifier(
-            Number(value)
+            Number(value),
           );
         } else if (prop === "enable_short_term") {
           _this.Scheduler = value === true ? BasicScheduler : LongTermScheduler;
@@ -1486,21 +1528,21 @@ class FSRS extends FSRSAlgorithm {
           value = migrateParameters(
             value,
             target.relearning_steps.length,
-            target.enable_short_term
+            target.enable_short_term,
           );
           value = clipParameters(
             Array.from(value),
             target.relearning_steps.length,
-            target.enable_short_term
+            target.enable_short_term,
           );
           _this.forgetting_curve = forgetting_curve.bind(this, value);
           _this.intervalModifier = _this.calculate_interval_modifier(
-            Number(target.request_retention)
+            Number(target.request_retention),
           );
         }
         Reflect.set(target, prop, value);
         return true;
-      }
+      },
     };
   }
   useStrategy(mode, handler) {
@@ -1516,9 +1558,7 @@ class FSRS extends FSRSAlgorithm {
     return this;
   }
   getScheduler(card, now) {
-    const schedulerStrategy = this.strategyHandler.get(
-      StrategyMode.SCHEDULER
-    );
+    const schedulerStrategy = this.strategyHandler.get(StrategyMode.SCHEDULER);
     const Scheduler = schedulerStrategy || this.Scheduler;
     const instance = new Scheduler(card, now, this, this.strategyHandler);
     return instance;
@@ -1659,8 +1699,14 @@ class FSRS extends FSRSAlgorithm {
   get_retrievability(card, now, format = true) {
     const processedCard = TypeConvert.card(card);
     now = now ? TypeConvert.time(now) : /* @__PURE__ */ new Date();
-    const t = processedCard.state !== State.New ? Math.max(date_diff(now, processedCard.last_review, "days"), 0) : 0;
-    const r = processedCard.state !== State.New ? this.forgetting_curve(t, +processedCard.stability.toFixed(8)) : 0;
+    const t =
+      processedCard.state !== State.New
+        ? Math.max(date_diff(now, processedCard.last_review, "days"), 0)
+        : 0;
+    const r =
+      processedCard.state !== State.New
+        ? this.forgetting_curve(t, +processedCard.stability.toFixed(8))
+        : 0;
     return format ? `${(r * 100).toFixed(2)}%` : r;
   }
   /**
@@ -1708,7 +1754,12 @@ class FSRS extends FSRSAlgorithm {
       case State.Review:
         last_due = processedLog.review;
         last_review = processedLog.due;
-        last_lapses = processedCard.lapses - (processedLog.rating === Rating.Again && processedLog.state === State.Review ? 1 : 0);
+        last_lapses =
+          processedCard.lapses -
+          (processedLog.rating === Rating.Again &&
+          processedLog.state === State.Review
+            ? 1
+            : 0);
         break;
     }
     const prevCard = {
@@ -1722,7 +1773,7 @@ class FSRS extends FSRSAlgorithm {
       lapses: Math.max(0, last_lapses),
       learning_steps: processedLog.learning_steps,
       state: processedLog.state,
-      last_review
+      last_review,
     };
     return applyAfterHandler(prevCard, afterHandler);
   }
@@ -1780,7 +1831,10 @@ class FSRS extends FSRSAlgorithm {
   forget(card, now, reset_count = false, afterHandler) {
     const processedCard = TypeConvert.card(card);
     now = TypeConvert.time(now);
-    const scheduled_days = processedCard.state === State.New ? 0 : date_diff(now, processedCard.due, "days");
+    const scheduled_days =
+      processedCard.state === State.New
+        ? 0
+        : date_diff(now, processedCard.due, "days");
     const forget_log = {
       rating: Rating.Manual,
       state: processedCard.state,
@@ -1791,7 +1845,7 @@ class FSRS extends FSRSAlgorithm {
       last_elapsed_days: processedCard.elapsed_days,
       scheduled_days,
       learning_steps: processedCard.learning_steps,
-      review: now
+      review: now,
     };
     const forget_card = {
       ...processedCard,
@@ -1804,7 +1858,7 @@ class FSRS extends FSRSAlgorithm {
       lapses: reset_count ? 0 : processedCard.lapses,
       learning_steps: 0,
       state: State.New,
-      last_review: processedCard.last_review
+      last_review: processedCard.last_review,
     };
     const recordLogItem = { card: forget_card, log: forget_log };
     return applyAfterHandler(recordLogItem, afterHandler);
@@ -1853,7 +1907,7 @@ class FSRS extends FSRSAlgorithm {
       reviewsOrderBy,
       skipManual = true,
       now = /* @__PURE__ */ new Date(),
-      update_memory_state: updateMemoryState = false
+      update_memory_state: updateMemoryState = false,
     } = options;
     if (reviewsOrderBy && typeof reviewsOrderBy === "function") {
       reviews.sort(reviewsOrderBy);
@@ -1864,7 +1918,7 @@ class FSRS extends FSRSAlgorithm {
     const rescheduleSvc = new Reschedule(this);
     const collections = rescheduleSvc.reschedule(
       options.first_card || createEmptyCard(),
-      reviews
+      reviews,
     );
     const len = collections.length;
     const cur_card = TypeConvert.card(current_card);
@@ -1872,11 +1926,16 @@ class FSRS extends FSRSAlgorithm {
       cur_card,
       now,
       len ? collections[len - 1] : void 0,
-      updateMemoryState
+      updateMemoryState,
     );
     return {
-      collections: typeof recordLogHandler === "function" ? collections.map(recordLogHandler) : collections,
-      reschedule_item: manual_item ? applyAfterHandler(manual_item, recordLogHandler) : null
+      collections:
+        typeof recordLogHandler === "function"
+          ? collections.map(recordLogHandler)
+          : collections,
+      reschedule_item: manual_item
+        ? applyAfterHandler(manual_item, recordLogHandler)
+        : null,
     };
   }
 }
@@ -1884,4 +1943,51 @@ const fsrs = (params) => {
   return new FSRS(params || {});
 };
 
-export { AbstractScheduler, BasicLearningStepsStrategy, CLAMP_PARAMETERS, ConvertStepUnitToMinutes, DefaultInitSeedStrategy, FSRS, FSRS5_DEFAULT_DECAY, FSRS6_DEFAULT_DECAY, FSRSAlgorithm, FSRSVersion, GenSeedStrategyWithCardId, Grades, INIT_S_MAX, Rating, S_MAX, S_MIN, State, StrategyMode, TypeConvert, W17_W18_Ceiling, checkParameters, clamp, clipParameters, computeDecayFactor, createEmptyCard, dateDiffInDays, date_diff, date_scheduler, default_enable_fuzz, default_enable_short_term, default_learning_steps, default_maximum_interval, default_relearning_steps, default_request_retention, default_w, fixDate, fixRating, fixState, forgetting_curve, formatDate, fsrs, generatorParameters, get_fuzz_range, migrateParameters, roundTo, show_diff_message };
+export {
+  AbstractScheduler,
+  BasicLearningStepsStrategy,
+  CLAMP_PARAMETERS,
+  ConvertStepUnitToMinutes,
+  DefaultInitSeedStrategy,
+  FSRS,
+  FSRS5_DEFAULT_DECAY,
+  FSRS6_DEFAULT_DECAY,
+  FSRSAlgorithm,
+  FSRSVersion,
+  GenSeedStrategyWithCardId,
+  Grades,
+  INIT_S_MAX,
+  Rating,
+  S_MAX,
+  S_MIN,
+  State,
+  StrategyMode,
+  TypeConvert,
+  W17_W18_Ceiling,
+  checkParameters,
+  clamp,
+  clipParameters,
+  computeDecayFactor,
+  createEmptyCard,
+  dateDiffInDays,
+  date_diff,
+  date_scheduler,
+  default_enable_fuzz,
+  default_enable_short_term,
+  default_learning_steps,
+  default_maximum_interval,
+  default_relearning_steps,
+  default_request_retention,
+  default_w,
+  fixDate,
+  fixRating,
+  fixState,
+  forgetting_curve,
+  formatDate,
+  fsrs,
+  generatorParameters,
+  get_fuzz_range,
+  migrateParameters,
+  roundTo,
+  show_diff_message,
+};

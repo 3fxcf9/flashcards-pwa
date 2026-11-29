@@ -1,0 +1,39 @@
+import { Flashcards } from "../flashcards/flashcards.js";
+
+const app = await Flashcards.load(
+  "https://3fxcf9.github.io/mag1/flashcards.json",
+);
+
+const state = {
+  app,
+
+  main: {
+    search_query: "",
+  },
+
+  review: {
+    reviewing: false,
+    back: true,
+    content: "test",
+  },
+
+  settings: {},
+};
+
+const listeners = new Set();
+
+export function getState() {
+  return state;
+}
+
+export function setState(updater) {
+  updater(state);
+
+  listeners.forEach((callback) => callback(state));
+}
+
+export function subscribe(callback) {
+  listeners.add(callback);
+
+  return () => listeners.delete(callback);
+}

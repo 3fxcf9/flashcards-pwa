@@ -35,7 +35,11 @@ export function matchesFilter(filter, card) {
   if (filter.search) {
     const query = filter.search.toLowerCase();
 
-    if (!card.front.includes(query) && !card.back.includes(query)) return false;
+    if (
+      !card.front.toLowerCase().includes(query) &&
+      !card.back.toLowerCase().includes(query)
+    )
+      return false;
   }
 
   return true;

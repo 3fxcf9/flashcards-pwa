@@ -1,0 +1,99 @@
+.card {
+  /*************** Lists ***************/
+  ul {
+    margin: 1rem 0;
+  }
+  p:has(+ ul) {
+    margin-bottom: 0 !important;
+  }
+
+  ul > li {
+    list-style-type: "▷  ";
+  }
+
+  ul > li > ul > li {
+    list-style-type: "★  ";
+  }
+
+  ul > li > ul > li > ul > li {
+    list-style-type: "−  ";
+  }
+
+  ul > li::marker {
+    font-size: 0.8em;
+  }
+
+  @media print {
+    ul > li::marker {
+      font-size: 0.5rem;
+    }
+  }
+
+  ul > li,
+  ol > li {
+    margin-left: 2rem;
+    margin-top: 1rem;
+  }
+
+  ol.paren-roman-list {
+    counter-reset: item;
+    & > li::marker {
+      counter-increment: item;
+      content: "(" counter(item, lower-roman) ") ";
+    }
+  }
+
+  @media screen and (max-width: 1000px) {
+    ul > li,
+    ol > li {
+      margin-left: 1.5rem;
+      margin-top: 1rem;
+    }
+  }
+
+  @media screen and (max-width: 700px) {
+    ul > li,
+    ol > li {
+      margin-left: 1rem;
+      margin-top: 1rem;
+    }
+  }
+
+  ul.compact > li,
+  ol.compact > li {
+    margin-top: initial;
+
+    :first-child {
+      margin-block-start: 0;
+    }
+
+    :last-child {
+      margin-block-end: 0;
+    }
+
+    /* Avoid tailing equation too close to the next item */
+    .equation:last-child {
+      margin-bottom: 1rem !important;
+    }
+  }
+  /* Compact lists */
+  @counter-style compact-roman {
+    system: additive;
+    additive-symbols:
+      "m" 1000,
+      "cm" 900,
+      "d" 500,
+      "cd" 400,
+      "c" 100,
+      "xc" 90,
+      "l" 50,
+      "xl" 40,
+      "x" 10,
+      "ix" 9,
+      "v" 5,
+      "iv" 4,
+      "i" 1;
+    suffix: ") ";
+    prefix: "(";
+  }
+}

@@ -1,203 +1,171 @@
 body {
   --bg-color: #11111b;
-  --bg-greyed: #45475a23;
+  --bg-greyed: #171823;
+  --input-background-color: #171823;
+  --input-text-color: #cdd6f4b0;
   --text-color: #cdd6f4;
   --subtext-color: #45475a;
+  --subsubtext-color: #2d2e3b;
   --red-color: #ffa3a3;
   --accent-color: #89b4fa;
   --on-accent-color: var(--bg-color);
   --links-color: #89b4fa;
+
   --code-bg-color: #ffffff0a;
   --code-color: #666;
-  --input-background-color: #1e1f2c;
 }
 
 :root {
-  color-scheme: light dark;
-  font-family: inter, sans-serif;
+  font-family: Inter, sans-serif;
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1; /* fix for Chrome */
+}
+@supports (font-variation-settings: normal) {
+  :root {
+    font-family: InterVariable, sans-serif;
+  }
 }
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: none;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
+  height: 100vh;
   background: var(--bg-color);
   color: var(--text-color);
-}
-
-main {
-  width: min(760px, calc(100% - 32px));
-  margin: 40px auto;
-}
-
-h1 {
-  margin: 0 0 24px;
-  font-size: 1.5rem;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-  border: 1px solid #aaa;
-  border-radius: 6px;
-  padding: 10px 16px;
-  background: var(--bg-greyed);
-  color: var(--text-color);
-  border-color: var(--subtext-color);
-}
-
-button:hover:not(:disabled) {
-  background: var(--input-background-color);
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-#status {
-  margin-bottom: 20px;
-  color: #aaa;
-}
-
-#error {
-  padding: 12px;
-  margin-bottom: 20px;
-  border: 1px solid #933;
-  border-radius: 6px;
-  white-space: pre-wrap;
-  background: #351818;
-  color: #ff9999;
-}
-
-.hidden {
-  display: none !important;
-}
-
-#home {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-#home button {
-  align-self: flex-start;
-}
-
-#review {
-  text-align: center;
-}
-
-#progress {
-  color: var(--subtext-color);
-  margin-bottom: 16px;
-}
-
-#card {
-  min-height: 280px;
-  padding: 32px;
-  margin-bottom: 20px;
-  border: 1px solid var(--subtext-color);
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: var(--bg-greyed);
-}
-
-#card-front,
-#card-back {
-  width: 100%;
-  overflow-wrap: anywhere;
-}
-
-#card-front {
-  font-size: 1.5rem;
-}
-
-#card-back {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--subtext-color);
-  font-size: 1.2rem;
-}
-
-/*
-     * HTML inside cards is allowed.
-     *
-     * These rules are only layout helpers; the actual HTML supplied by
-     * flashcards.json is inserted with innerHTML.
-     */
-#card-front img,
-#card-back img {
-  max-width: 100%;
-  height: auto;
-}
-
-#card-front table,
-#card-back table {
-  max-width: 100%;
-  border-collapse: collapse;
-}
-
-#card-front td,
-#card-front th,
-#card-back td,
-#card-back th {
-  border: 1px solid #666;
-  padding: 4px 8px;
-}
-
-#reveal {
-  margin-bottom: 20px;
-}
-
-#ratings {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: minmax(400px, 1fr) 4fr;
 }
 
-#ratings button {
-  min-height: 52px;
+#list-root {
+  grid-column: 1;
+  overflow-y: auto;
+}
+#main-root {
+  grid-column: 2;
+}
+#mobile-tabs,
+#review-root {
+  display: none;
 }
 
-#ratings small {
-  display: block;
-  color: var(--subtext-color);
-  margin-top: 3px;
+/* List view */
+#list-root {
+  border-right: 1px solid var(--subtext-color);
+  ul {
+    list-style-type: none;
+  }
+  & > ul {
+    margin: 0.5rem;
+  }
+  details[open] {
+    background-color: var(--bg-greyed);
+  }
+  summary,
+  details li {
+    padding: 0.8em;
+    border-radius: 0.2em;
+    cursor: pointer;
+    &:hover {
+      outline: 1px dashed var(--subtext-color);
+    }
+  }
+  details ul {
+    margin-left: 1em;
+  }
 }
 
-#done {
-  text-align: center;
-}
+/* Main view */
+#main-root {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 
-#done p {
-  color: #aaa;
-}
+  .head {
+    padding: 0.8em;
+    border-bottom: 1px solid var(--subtext-color);
 
-.toolbar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 24px;
-}
-
-@media (max-width: 600px) {
-  main {
-    margin-top: 20px;
+    display: flex;
+    gap: 0.8em;
+    input,
+    button {
+      padding: 1em;
+      border-radius: 0.4em;
+    }
+    input {
+      flex: 1;
+      background-color: var(--input-background-color);
+      color: var(--input-text-color);
+    }
+    button {
+      background-color: var(--accent-color);
+      color: var(--on-accent-color);
+      cursor: pointer;
+    }
+  }
+  .results {
+    padding: 1em;
+    overflow-y: auto;
   }
 
-  #ratings {
-    grid-template-columns: 1fr 1fr;
+  .card {
+    margin-bottom: 1em;
+    list-style-type: none;
+
+    padding-left: 0.8rem;
+    border-left: 2px solid var(--subtext-color);
+    .front {
+      font-weight: bold;
+    }
+    .back {
+      opacity: 0.7;
+      margin-top: 1em;
+    }
+
+    .equation {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1em 0;
+      margin-top: 1em;
+      margin-bottom: 1em;
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+/* Review */
+#review-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
+
+  &:has(.modal.visible) {
+    display: flex;
   }
 
-  #card {
-    min-height: 220px;
-    padding: 24px;
+  align-items: center;
+  justify-content: center;
+
+  .modal {
+    padding: 2em;
+    border-radius: 1em;
+    background-color: var(--bg-color);
+    border: 2px solid var(--subsubtext-color);
   }
 }

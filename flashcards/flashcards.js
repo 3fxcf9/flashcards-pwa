@@ -247,5 +247,6 @@ function publicCard(card) {
 
     isNew: card.state === State.New,
     isDue: card.due.getTime() <= new Date().getTime(),
+    // TODO: Add macros
   };
 }
