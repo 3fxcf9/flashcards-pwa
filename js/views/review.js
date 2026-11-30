@@ -1,39 +1,116 @@
-import { setState, subscribe } from "../store.js";
+import { renderMath } from "../math.js";
+import { getState, setState, subscribe } from "../store.js";
 
 export function view() {
   return `
 	<div class="modal">
-		<div class="content"></div>
-		<div class="flip">flip</div>
-		<div class="rating">1,2,3,4</div>
+		${content(getState())}
 	</div>
 	`;
 }
 
+function formatInterval(date) {
+  const now = Date.now();
+  const diffMs = new Date(date).getTime() - now;
+  const minutes = Math.max(0, Math.round(diffMs / 60000));
+
+  if (minutes < 60) {
+    return `${minutes}m`;
+  }
+
+  const hours = minutes / 60;
+  if (hours < 24) {
+    return `${Math.round(hours * 10) / 10}h`;
+  }
+
+  const days = hours / 24;
+  if (days < 30) {
+    return `${Math.round(days * 10) / 10}d`;
+  }
+
+  const months = days / 30;
+  if (months < 12) {
+    return `${Math.round(months * 10) / 10}mo`;
+  }
+
+  return `${Math.round((days / 365) * 10) / 10}y`;
+}
+
+function rating(preview) {
+  window.rate = (rating) =>
+    setState(({ review }) => {
+      review.session.rate(rating);
+      review.back = false;
+      review.reviewing = !review.session.done;
+    });
+
+  console.log(preview);
+  return `
+	<div clas="rating">
+		<button onclick="rate(1)">
+			Again
+			<small id="again-interval">${formatInterval(preview[1].due)}</small>
+		</button>
+		<button onclick="rate(2)">
+			Hard
+			<small id="hard-interval">${formatInterval(preview[2].due)}</small>
+		</button>
+		<button onclick="rate(3)">
+			Good
+			<small id="good-interval">${formatInterval(preview[3].due)}</small>
+		</button>
+		<button onclick="rate(4)">
+			Easy
+			<small id="easy-interval">${formatInterval(preview[4].due)}</small>
+		</button>
+	</div>
+	`;
+}
+
+function content({ review }) {
+  if (!review.reviewing) return;
+  return `
+		<div class="content">
+			<div class="front">${review.session.current.front}</div>
+			${review.back ? '<div class="back">' + review.session.current.back + "</div>" : ""}
+		</div>
+		${!review.back ? '<div class="flip" onclick="setState(({ review }) => review.back = true)">flip</div>' : rating(review.session.preview())}
+		`;
+}
+
 export function postCreation() {
   subscribe((state) => {
-    if (state.review.reviewing)
-      document.querySelector(".modal").classList.add("visible");
-    else document.querySelector(".modal").classList.remove("visible");
-  });
+    if (!state.review.reviewing) return;
+    const modal = document.querySelector("#review-root .modal");
+    modal.innerHTML = content(state);
 
-  document
-    .getElementById("review-root")
-    .addEventListener(
-      "click",
-      (e) =>
-        e.currentTarget == e.target &&
-        setState((state) => (state.review.reviewing = false)),
+    const current = state.review.session.current;
+    const macros_js = state.app
+      .subjects()
+      .find((s) => s.name == current.subject)
+      ?.chapters?.find((c) => c.name == current.chapter)?.macros;
+
+    const macros = JSON.parse(
+      eval(`${macros_js} JSON.stringify(local_macros)`),
     );
+    renderMath(modal, macros);
+  });
 
   subscribe((state) => {
-    document.querySelector(".modal .content").innerHTML = state.review.content;
-    if (state.review.back) {
-      document.querySelector(".modal .flip").classList.remove("visible");
-      document.querySelector(".modal .rating").classList.add("visible");
-    } else {
-      document.querySelector(".modal .flip").classList.add("visible");
-      document.querySelector(".modal .rating").classList.remove("visible");
-    }
+    if (state.review.reviewing)
+      document.querySelector("#review-root .modal").classList.add("visible");
+    else
+      document.querySelector("#review-root .modal").classList.remove("visible");
   });
+
+  document.getElementById("review-root").addEventListener(
+    "click",
+    (e) =>
+      e.currentTarget == e.target &&
+      confirm("Stop reviewing?") &&
+      setState((state) => {
+        state.review.reviewing = false;
+        state.review.session = null;
+      }),
+  );
 }

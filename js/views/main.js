@@ -32,11 +32,13 @@ export function postCreation() {
     .addEventListener("input", (e) =>
       setState((state) => (state.main.search_query = e.target.value)),
     );
-  document
-    .getElementById("start-review")
-    .addEventListener("click", () =>
-      setState((state) => (state.review.reviewing = true)),
-    );
+  document.getElementById("start-review").addEventListener("click", () =>
+    setState((state) => {
+      state.review.reviewing = true;
+      state.review.session = state.app.review(state.main.search_query);
+      console.log(state.review.session);
+    }),
+  );
 
   subscribe((state) => {
     document.getElementById("search-query").value = state.main.search_query;

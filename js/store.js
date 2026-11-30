@@ -13,7 +13,7 @@ const state = {
 
   review: {
     reviewing: false,
-    back: true,
+    back: false,
     content: "test",
   },
 
@@ -31,6 +31,7 @@ export function setState(updater) {
 
   listeners.forEach((callback) => callback(state));
 }
+window.setState = setState;
 
 export function subscribe(callback) {
   listeners.add(callback);
