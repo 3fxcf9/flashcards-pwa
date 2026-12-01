@@ -135,9 +135,33 @@ body {
       cursor: pointer;
     }
   }
+
   .results {
     padding: 1em;
     overflow-y: auto;
+    &.rendering {
+      opacity: 0.7;
+    }
+  }
+
+  .group {
+    list-style-type: none;
+    margin-bottom: 2em;
+    .group-name {
+      font-size: 1.4em;
+      font-weight: bold;
+    }
+    .subject {
+      color: var(--subtext-color);
+      font-size: 1rem;
+      text-transform: uppercase;
+      &::before {
+        content: " — ";
+      }
+    }
+    & > ul {
+      margin: 1em 0;
+    }
   }
 
   .card {

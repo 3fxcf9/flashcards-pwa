@@ -24,7 +24,5 @@ document.getElementById("main-root").innerHTML = mainView();
 mainPostCreation();
 
 const tabsRoot = document.getElementById("tabs-root");
-const a = tabsUpdatedView(getState());
-console.log(a);
-tabsRoot.innerHTML = a;
+tabsRoot.innerHTML = tabsUpdatedView(getState());
 subscribe((state) => (tabsRoot.innerHTML = tabsUpdatedView(state)));

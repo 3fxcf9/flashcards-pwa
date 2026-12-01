@@ -1,3 +1,4 @@
+import { renderMath } from "../math.js";
 import { getState, setState, subscribe } from "../store.js";
 
 export function view() {
@@ -13,18 +14,75 @@ export function view() {
 }
 
 function resultListView(state) {
-  return state.app
-    .cards(state.main.search_query)
-    .map((c) => {
-      return `
+  const results = state.app.cards(state.main.search_query);
+  const groups = {};
+
+  for (const result of results) {
+    const key = result.subject + "." + result.chapter;
+    if (key in groups) groups[key].push(result);
+    else groups[key] = [result];
+  }
+
+  let html = "";
+  for (const group of Object.values(groups)) {
+    html += `<li class="group" data-subject="${group[0].subject}" data-chapter="${group[0].chapter}">
+		<div class="group-name">
+		  <span class="chapter">${group[0].chapter}</span>
+		  <span class="subject">${group[0].subject}</span>
+		</div>
+		<ul>`;
+    html += group
+      .map((c) => {
+        return `
 		<li class="card">
 			<div class="front">${c.front}</div>
 			<div class="back">${c.back}</div>
 		</li>
 	`;
-    })
-    .join("");
+      })
+      .join("");
+    html += "</ul></li>";
+  }
+  return html;
 }
+
+let mathObserver = null;
+
+function observeMathGroups(state, groups) {
+  const container = document.querySelector("#main-root");
+  mathObserver?.disconnect();
+  mathObserver = new IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        renderMathGroup(state, entry.target);
+        observer.unobserve(entry.target); // render once
+      }
+    },
+    {
+      root: container,
+      rootMargin: "300px 0px",
+    },
+  );
+  groups.forEach((g) => mathObserver.observe(g));
+}
+
+function renderMathGroup(state, group) {
+  const macros_js = state.app
+    .subjects()
+    .find((s) => s.name == group.dataset.subject)
+    ?.chapters?.find((c) => c.name == group.dataset.chapter)?.macros;
+
+  const macros = JSON.parse(
+    eval(
+      `${macros_js} JSON.stringify(typeof local_macros !== "undefined" ? local_macros : {})`,
+    ),
+  );
+  renderMath(group, macros);
+}
+
+const nextPaint = () =>
+  new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 
 export function postCreation() {
   document
@@ -39,10 +97,26 @@ export function postCreation() {
       history.pushState({ modalOpen: true }, "");
     }),
   );
+  observeMathGroups(getState(), document.querySelectorAll("#main-root .group"));
 
-  subscribe((state) => {
+  subscribe(async (state) => {
     document.getElementById("search-query").value = state.main.search_query;
-    document.querySelector("#main-root .results").innerHTML =
-      resultListView(state);
+    const results = document.querySelector("#main-root .results");
+
+    results.classList.add("rendering");
+    await nextPaint();
+    results.innerHTML = resultListView(state);
+
+    const groups = [...results.querySelectorAll(".group")];
+    const limit = results.getBoundingClientRect().bottom + 300;
+
+    const visible = groups.filter((g) => g.getBoundingClientRect().top < limit);
+    visible.forEach((g) => renderMathGroup(state, g));
+    results.classList.remove("rendering");
+
+    observeMathGroups(
+      state,
+      groups.filter((g) => !visible.includes(g)),
+    );
   });
 }
