@@ -2,6 +2,7 @@ import { Flashcards } from "../flashcards/flashcards.js";
 
 const app = await Flashcards.load(
   "https://3fxcf9.github.io/mag1/flashcards.json",
+  // "http://localhost:8080/flashcards.json",
 );
 
 const state = {

@@ -1,4 +1,5 @@
 import katex from "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.mjs";
+import "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/mhchem.mjs";
 
 const macros = {
   // Variations
