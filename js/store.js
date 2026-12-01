@@ -6,6 +6,7 @@ const app = await Flashcards.load(
 
 const state = {
   app,
+  active_tab: "main",
 
   main: {
     search_query: "",

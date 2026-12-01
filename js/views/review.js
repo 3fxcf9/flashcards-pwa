@@ -46,7 +46,7 @@ function rating(preview) {
 
   console.log(preview);
   return `
-	<div clas="rating">
+	<div class="rating">
 		<button onclick="rate(1)">
 			Again
 			<small id="again-interval">${formatInterval(preview[1].due)}</small>
@@ -74,7 +74,7 @@ function content({ review }) {
 			<div class="front">${review.session.current.front}</div>
 			${review.back ? '<div class="back">' + review.session.current.back + "</div>" : ""}
 		</div>
-		${!review.back ? '<div class="flip" onclick="setState(({ review }) => review.back = true)">flip</div>' : rating(review.session.preview())}
+		${!review.back ? '<div class="flip" onclick="setState(({ review }) => review.back = true)">Show answer</div>' : rating(review.session.preview())}
 		`;
 }
 
@@ -91,7 +91,9 @@ export function postCreation() {
       ?.chapters?.find((c) => c.name == current.chapter)?.macros;
 
     const macros = JSON.parse(
-      eval(`${macros_js} JSON.stringify(local_macros)`),
+      eval(
+        `${macros_js} JSON.stringify(typeof local_macros !== "undefined" ? local_macros : {})`,
+      ),
     );
     renderMath(modal, macros);
   });
@@ -102,6 +104,13 @@ export function postCreation() {
     else
       document.querySelector("#review-root .modal").classList.remove("visible");
   });
+
+  window.addEventListener("popstate", () =>
+    setState((state) => {
+      state.review.reviewing = false;
+      state.review.session = null;
+    }),
+  );
 
   document.getElementById("review-root").addEventListener(
     "click",

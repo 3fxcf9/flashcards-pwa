@@ -97,3 +97,30 @@
     prefix: "(";
   }
 }
+
+/*************** Maths ***************/
+
+.katex {
+  font-size: 1.1em !important;
+  print-color-adjust: exact;
+}
+
+.equation {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1em 0;
+
+  .equation-katex {
+    flex-grow: 1;
+    overflow-x: auto;
+  }
+  .katex-display {
+    overflow-y: hidden;
+    margin: 0;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

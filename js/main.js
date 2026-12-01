@@ -1,3 +1,5 @@
+import { getState, subscribe } from "./store.js";
+
 import {
   view as reviewView,
   postCreation as reviewPostCreation,
@@ -10,6 +12,7 @@ import {
   view as mainView,
   postCreation as mainPostCreation,
 } from "./views/main.js";
+import { updatedView as tabsUpdatedView } from "./views/tabs.js";
 
 document.getElementById("review-root").innerHTML = reviewView();
 reviewPostCreation();
@@ -19,3 +22,9 @@ listPostCreation();
 
 document.getElementById("main-root").innerHTML = mainView();
 mainPostCreation();
+
+const tabsRoot = document.getElementById("tabs-root");
+const a = tabsUpdatedView(getState());
+console.log(a);
+tabsRoot.innerHTML = a;
+subscribe((state) => (tabsRoot.innerHTML = tabsUpdatedView(state)));

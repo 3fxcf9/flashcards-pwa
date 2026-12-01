@@ -36,7 +36,7 @@ export function postCreation() {
     setState((state) => {
       state.review.reviewing = true;
       state.review.session = state.app.review(state.main.search_query);
-      console.log(state.review.session);
+      history.pushState({ modalOpen: true }, "");
     }),
   );
 
