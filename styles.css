@@ -36,7 +36,7 @@ body {
 }
 
 body {
-  height: 100vh;
+  height: 100dvh;
   background: var(--bg-color);
   color: var(--text-color);
   display: grid;
@@ -302,5 +302,9 @@ body {
     &.focus svg {
       background-color: var(--bg-greyed);
     }
+  }
+
+  @media screen and (min-width: 1000px) {
+    display: none;
   }
 }
