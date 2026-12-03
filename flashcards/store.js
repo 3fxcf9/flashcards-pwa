@@ -88,7 +88,7 @@ export class Store {
         version: 1,
         date: new Date().toISOString(),
         parameters: generatorParameters(),
-        macros: {},
+        chapters: {},
         cards: {},
       };
       this.write(db);
