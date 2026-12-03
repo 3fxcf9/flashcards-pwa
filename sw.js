@@ -1,4 +1,4 @@
-const CACHE_NAME = "flashcards-v1";
+const CACHE_NAME = "flashcards-v1.0.1";
 
 const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/";
 
