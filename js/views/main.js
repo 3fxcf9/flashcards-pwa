@@ -3,7 +3,7 @@ import { getState, setState, subscribe } from "../store.js";
 
 function statsHTML(state) {
   const stats = state.app.stats(state.main.search_query);
-  return `<span class="new">${stats.new}</span><span class="learning">${stats.learning}</span><span class="due">${stats.due}</span>`;
+  return `<span class="new">${stats.dueNew}</span><span class="learning">${stats.dueLearning + stats.dueRelearning}</span><span class="due">${stats.dueReview}</span>`;
 }
 
 export function view() {

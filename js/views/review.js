@@ -69,11 +69,16 @@ function rating(preview) {
 function content({ review, app, main }) {
   if (!review.reviewing) return;
   const stats = app.stats(main.search_query);
+  const state = review.session.current.stateName;
   return `
 		<div class="content">
 			<div class="topbar">
 				<span class="chapter-name">${review.session.current.subject} – ${review.session.current.chapter}</span>
-				<span class="stats"><span class="new">${stats.new}</span><span class="learning">${stats.learning}</span><span class="due">${stats.due}</span></span>
+				<span class="stats">
+					<span class="new ${state == "new" ? "current" : ""}">${stats.dueNew}</span>
+					<span class="learning ${state.endsWith("learning") ? "current" : ""}">${stats.dueLearning + stats.dueRelearning}</span>
+					<span class="due ${state == "review" ? "current" : ""}">${stats.dueReview}</span>
+				</span>
 			</div>
 			<div class="front">${review.session.current.front}</div>
 			${review.back ? '<div class="back">' + review.session.current.back + "</div>" : ""}

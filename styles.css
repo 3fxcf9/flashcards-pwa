@@ -70,6 +70,9 @@ body {
   & > .due {
     margin-left: 0.5em;
   }
+  .current {
+    text-decoration: underline;
+  }
 }
 
 #list-root,
@@ -326,20 +329,20 @@ body {
       gap: 0.5em;
       color: var(--text-color);
 
-      &:nth-last-of-type(1) {
-        border-bottom-right-radius: var(--radius);
+      &:nth-of-type(1) {
+        border-bottom-left-radius: var(--radius);
         small {
           color: #f7768e;
         }
       }
-      &:nth-last-of-type(2) small {
+      &:nth-of-type(2) small {
         color: #e0af68;
       }
-      &:nth-last-of-type(3) small {
+      &:nth-of-type(3) small {
         color: #1abc9c;
       }
-      &:nth-last-of-type(4) {
-        border-bottom-left-radius: var(--radius);
+      &:nth-of-type(4) {
+        border-bottom-right-radius: var(--radius);
         small {
           color: #7aa2f7;
         }
