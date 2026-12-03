@@ -6,8 +6,19 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="flashcard.css" />
     <script type="module" src="./js/main.js"></script>
-    <link rel="preconnect" href="https://rsms.me/" />
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#11111b" />
+
+    <link rel="icon" href="icons/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="icon"
+      href="icons/favicon-96x96.png"
+      type="image/png"
+      sizes="96x96"
+    />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
 
     <link
       rel="stylesheet"
@@ -24,21 +35,31 @@
     <nav id="tabs-root"></nav>
     <div id="review-root"></div>
 
-    <script type="module">
-      // import { Flashcards } from "./new/flashcards.js";
-      //
-      // const app = await Flashcards.load(
-      //   "https://3fxcf9.github.io/mag1/flashcards.json",
-      // );
-      //
-      // console.log(app.subjects());
-      // console.log(app.cards("<Commun> complexe"));
-      // console.log(app.stats("complexe"));
-      //
-      // const session = app.review("<Commun> complexe");
-      // console.log(session.current);
-      // console.log(session.preview());
-      // // console.log(session.rate("good"));
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", async () => {
+          try {
+            await navigator.serviceWorker.register("./sw.js");
+          } catch (error) {
+            console.error("Service worker registration failed:", error);
+          }
+        });
+      }
+
+      async function requestPersistence() {
+        if (!navigator.storage?.persist) return false;
+        return (
+          (await navigator.storage.persisted()) || navigator.storage.persist()
+        );
+      }
+
+      requestPersistence().then((persistent) => {
+        console.log(
+          persistent
+            ? "Using persistent storage"
+            : "Persistent storage not granted",
+        );
+      });
     </script>
   </body>
 </html>

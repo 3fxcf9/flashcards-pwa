@@ -44,7 +44,6 @@ function rating(preview) {
       review.reviewing = !review.session.done;
     });
 
-  console.log(preview);
   return `
 	<div class="rating">
 		<button onclick="rate(1)">
@@ -67,10 +66,15 @@ function rating(preview) {
 	`;
 }
 
-function content({ review }) {
+function content({ review, app, main }) {
   if (!review.reviewing) return;
+  const stats = app.stats(main.search_query);
   return `
 		<div class="content">
+			<div class="topbar">
+				<span class="chapter-name">${review.session.current.subject} – ${review.session.current.chapter}</span>
+				<span class="stats"><span class="new">${stats.new}</span><span class="learning">${stats.learning}</span><span class="due">${stats.due}</span></span>
+			</div>
 			<div class="front">${review.session.current.front}</div>
 			${review.back ? '<div class="back">' + review.session.current.back + "</div>" : ""}
 		</div>

@@ -15,25 +15,49 @@ export class Flashcards {
   #prune = true; // Delete cards missing from source
 
   constructor(data) {
-    this.#source = normalizeSource(data);
-
     this.#store = new Store();
     this.#scheduler = fsrs(this.#store.getParameters());
+
+    if (data === undefined) {
+      this.#source = this.#offline();
+    } else {
+      this.#source = normalizeSource(data);
+    }
     this.#sync();
   }
 
   static async load(url) {
-    const response = await fetch(url, {
-      cache: "no-store",
-    });
+    try {
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return new Flashcards(data);
+    } catch (error) {
+      return new Flashcards();
+    }
+  }
+
+  #offline() {
+    const active = new Set();
+    const cards = this.#store.getCards();
+    const chapters = this.#store.getChapters();
+    for (const id of [...cards.keys()]) {
+      active.add(id);
     }
 
-    const data = await response.json();
+    const subjects = new Set();
+    for (const { subject } of chapters) {
+      subjects.add(subject);
+    }
 
-    return new Flashcards(data);
+    return { cards, chapters, subjects, warnings: ["Offline source"] };
   }
 
   #sync() {
@@ -63,6 +87,7 @@ export class Flashcards {
     this.#cards = stored;
     this.#active = active;
     this.#store.setCards(stored);
+    this.#store.setChapters(this.#source.chapters);
   }
 
   export() {

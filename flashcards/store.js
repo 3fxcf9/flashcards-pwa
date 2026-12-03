@@ -88,6 +88,7 @@ export class Store {
         version: 1,
         date: new Date().toISOString(),
         parameters: generatorParameters(),
+        macros: {},
         cards: {},
       };
       this.write(db);
@@ -108,6 +109,8 @@ export class Store {
       typeof parsed !== "object" ||
       !parsed.parameters ||
       typeof parsed.parameters !== "object" ||
+      !parsed.chapters ||
+      typeof parsed.chapters !== "object" ||
       !parsed.cards ||
       typeof parsed.cards !== "object"
     ) {
@@ -134,6 +137,16 @@ export class Store {
     db.parameters = { ...db.parameters, ...params };
     this.write(db);
     return db.parameters;
+  }
+
+  getChapters() {
+    return new Set(this.read().chapters);
+  }
+
+  setChapters(chapters) {
+    const db = this.read();
+    db.chapters = [...chapters];
+    this.write(db);
   }
 
   getCards() {

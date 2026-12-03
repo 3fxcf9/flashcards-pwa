@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Inter Variable";
+  src: url("./fonts/InterVariable.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-display: swap;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Inter Variable";
+  src: url("./fonts/InterVariable-Italic.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-display: swap;
+  font-style: italic;
+}
+
 body {
   --bg-color: #11111b;
   --bg-greyed: #171823;
@@ -16,15 +32,10 @@ body {
 }
 
 :root {
-  font-family: Inter, sans-serif;
+  font-family: "Inter Variable", sans-serif;
   font-feature-settings:
     "liga" 1,
     "calt" 1; /* fix for Chrome */
-}
-@supports (font-variation-settings: normal) {
-  :root {
-    font-family: InterVariable, sans-serif;
-  }
 }
 
 * {
@@ -43,6 +54,22 @@ body {
 
   grid-template-columns: 1fr;
   grid-template-rows: 1fr 5em;
+}
+
+.stats {
+  & > .new {
+    color: #7aa2f7;
+  }
+  & > .learning {
+    color: #f7768e;
+  }
+  & > .due {
+    color: #1abc9c;
+  }
+  & > .learning,
+  & > .due {
+    margin-left: 0.5em;
+  }
 }
 
 #list-root,
@@ -94,11 +121,21 @@ body {
   summary,
   details li {
     padding: 0.8em;
+    margin-left: 1.5em;
     border-radius: 0.2em;
     cursor: pointer;
     &:hover {
       outline: 1px dashed var(--subtext-color);
     }
+    & > span {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8em;
+    }
+  }
+  summary {
+    list-style-position: outside;
+    padding-left: 0.1em;
   }
   details ul {
     margin-left: 1em;
@@ -119,6 +156,14 @@ body {
 
     display: flex;
     gap: 0.8em;
+    & > div {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background-color: var(--input-background-color);
+      border-radius: 0.4em;
+      padding-right: 1em;
+    }
     input,
     button {
       padding: 1em;
@@ -223,7 +268,8 @@ body {
 
     .modal {
       position: initial;
-      width: 80vw;
+      width: 60vw;
+      height: 90%;
       --radius: 0.5em;
       border-radius: var(--radius);
       border: 2px solid var(--subsubtext-color);
@@ -235,6 +281,15 @@ body {
 
   .content {
     padding: 2em;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2em;
+    .chapter-name {
+      font-style: italic;
+      color: var(--input-text-color);
+    }
   }
   .back {
     border-top: 1px solid var(--subsubtext-color);
@@ -274,19 +329,19 @@ body {
       &:nth-last-of-type(1) {
         border-bottom-right-radius: var(--radius);
         small {
-          color: red;
+          color: #f7768e;
         }
       }
       &:nth-last-of-type(2) small {
-        color: yellow;
+        color: #e0af68;
       }
       &:nth-last-of-type(3) small {
-        color: green;
+        color: #1abc9c;
       }
       &:nth-last-of-type(4) {
         border-bottom-left-radius: var(--radius);
         small {
-          color: blue;
+          color: #7aa2f7;
         }
       }
     }

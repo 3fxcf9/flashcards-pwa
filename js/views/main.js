@@ -1,14 +1,23 @@
 import { renderMath } from "../math.js";
 import { getState, setState, subscribe } from "../store.js";
 
+function statsHTML(state) {
+  const stats = state.app.stats(state.main.search_query);
+  return `<span class="new">${stats.new}</span><span class="learning">${stats.learning}</span><span class="due">${stats.due}</span>`;
+}
+
 export function view() {
+  const state = getState();
   return `
 	<div class="head">
-		<input id="search-query" type="search" value="${getState().main.search_query}">
+		<div>
+			<input id="search-query" type="search" value="${state.main.search_query}">
+			<span class="stats">${statsHTML(state)}</span>
+		</div>
 		<button id="start-review">Review</button>
 	</div>
 	<ul class="results">
-		${resultListView(getState())}
+		${resultListView(state)}
 	</ul>
 	`;
 }
@@ -93,6 +102,7 @@ export function postCreation() {
   document.getElementById("start-review").addEventListener("click", () =>
     setState((state) => {
       state.review.reviewing = true;
+      state.review.back = false;
       state.review.session = state.app.review(state.main.search_query);
       history.pushState({ modalOpen: true }, "");
     }),
@@ -101,6 +111,8 @@ export function postCreation() {
 
   subscribe(async (state) => {
     document.getElementById("search-query").value = state.main.search_query;
+    document.querySelector("#main-root .stats").innerHTML = statsHTML(state);
+
     const results = document.querySelector("#main-root .results");
 
     results.classList.add("rendering");
