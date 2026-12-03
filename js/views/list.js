@@ -26,7 +26,10 @@ export function view() {
 export function postCreation() {
   document.querySelectorAll("[data-query]").forEach((e) => {
     e.addEventListener("click", () => {
-      setState((state) => (state.main.search_query = e.dataset.query));
+      setState((state) => {
+        state.main.search_query = e.dataset.query;
+        state.active_tab = "main";
+      });
     });
   });
 }
