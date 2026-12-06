@@ -1,4 +1,8 @@
 .card {
+  .front,
+  .back {
+    overflow-x: auto;
+  }
   /*************** Lists ***************/
   ul {
     margin: 1rem 0;
